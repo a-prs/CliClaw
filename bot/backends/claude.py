@@ -1,6 +1,7 @@
 """Claude Code CLI backend."""
 
 import json
+import os
 from typing import Optional
 
 from backends.base import CLIBackend, CLIResult
@@ -14,10 +15,16 @@ class ClaudeBackend(CLIBackend):
     def __init__(self, bin_path: str, work_dir: str, timeout: int = 600):
         super().__init__(bin_path, work_dir, timeout)
         self.allowed_tools = "Bash,Read,Write,Edit,Glob,Grep,Agent"
+        # Client-side automatic fallback across free-tier OmniRoute models —
+        # complements the server-side resilience/combo tuning, since no
+        # single free provider is reliably up 100% of the time.
+        self.fallback_models = os.getenv("CLAUDE_FALLBACK_MODEL", "")
 
     def build_command(self, prompt: str, session_id: Optional[str] = None) -> list[str]:
         cmd = [self.bin_path, "-p", prompt, "--output-format", "json"]
-        cmd += ["--permission-mode", "dontAsk", "--allowedTools", self.allowed_tools]
+        cmd += ["--permission-mode", "bypassPermissions", "--allowedTools", self.allowed_tools]
+        if self.fallback_models:
+            cmd += ["--fallback-model", self.fallback_models]
         if session_id:
             cmd += ["--resume", session_id]
         return cmd
