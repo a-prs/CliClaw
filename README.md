@@ -69,6 +69,10 @@ bot/
   scheduler.py     — Cron-like task scheduler
 ```
 
+## More
+
+Articles on AI agents, Claude Code and automation: [blog.prskn.ru](https://blog.prskn.ru).
+
 ## License
 
 MIT
